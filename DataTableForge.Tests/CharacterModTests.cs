@@ -77,7 +77,7 @@ public class CharacterModTests
         var mod = ParseText("""
             Variant: Character
             ModName: SheyPlus
-            Author: Lou
+            Author: Minervha
             [CHARACTER_ID]: SheyPlus
             [CHARACTER_DISPLAY_NAME]: Shey Plus
             [CHARACTER_BASE]: Shey
