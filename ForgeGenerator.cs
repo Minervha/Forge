@@ -301,6 +301,10 @@ public static class ForgeGenerator
                 // UAsset shape — the v1 path just reaches the asset via DeserializeJson.
                 if (config.FillEmptySexSlots && dtName == "DT_ClothesOutfit")
                     AssetInjector.FillEmptySexMeshSlots(asset);
+                // Mod rows from the templates carry null names without IsZero: give them the
+                // game's own encoding, or they are read as the table's first name.
+                var emptyNames = EmptyNameFields.MarkZero(asset);
+                if (emptyNames > 0) Console.WriteLine($"  {dtName}: {emptyNames} empty name field(s) flagged IsZero");
                 if (mappings != null) asset.Mappings = mappings;
                 asset.Write(Path.Combine(outDir, $"{dtName}.uasset"));
             }

@@ -35,6 +35,7 @@
     <Compile Include="..\CharacterInjector.cs" Link="src\CharacterInjector.cs" />
     <Compile Include="..\ModAssetCopier.cs" Link="src\ModAssetCopier.cs" />
     <Compile Include="..\ReferenceChecker.cs" Link="src\ReferenceChecker.cs" />
+    <Compile Include="..\EmptyNameFields.cs" Link="src\EmptyNameFields.cs" />
   </ItemGroup>
 
   <ItemGroup>
