@@ -81,6 +81,43 @@ if (args.Length > 0 && args[0] == "prepare-build")
     return BuildPreparer.Prepare(buildDir, usmap);
 }
 
+// ── check-refs: /Game/ packages a mod refers to but neither ships nor finds in the game ──
+// For the creator before publishing (Studio's Publish view). Prints one JSON object on stdout.
+if (args.Length > 0 && args[0] == "check-refs")
+{
+    string? Cli(string name)
+    {
+        var idx = Array.IndexOf(args, $"--{name}");
+        return idx >= 0 && idx + 1 < args.Length ? args[idx + 1] : null;
+    }
+
+    var modDir = Cli("modDir");
+    var usmap = Cli("usmapPath");
+    var gameFilesPath = Cli("gameFiles");
+    if (modDir == null || usmap == null || gameFilesPath == null)
+    {
+        Console.Error.WriteLine("Usage: DataTableForge check-refs --modDir <dir> --usmapPath <usmap> --gameFiles <list.txt>");
+        return 2;
+    }
+    if (!Directory.Exists(modDir) || !File.Exists(usmap) || !File.Exists(gameFilesPath))
+    {
+        Console.Error.WriteLine("check-refs: modDir, usmapPath or gameFiles not found");
+        return 2;
+    }
+
+    var gameFiles = new HashSet<string>(
+        File.ReadLines(gameFilesPath).Select(l => l.Trim().Replace('\\', '/')).Where(l => l.Length > 0),
+        StringComparer.OrdinalIgnoreCase);
+    var result = ReferenceChecker.Check(modDir, SafeLoad.Usmap(usmap), gameFiles);
+    Console.WriteLine(Newtonsoft.Json.JsonConvert.SerializeObject(new
+    {
+        assetsRead = result.AssetsRead,
+        unreadable = result.Unreadable,
+        missing = result.Missing.Select(m => new { package = m.Package, from = m.From }),
+    }));
+    return 0;
+}
+
 // ── Extraction mode (original behavior) ──────────────────────────────────────
 // ── CLI args or config file ───────────────────────────────────────────────────
 string pakPath, usmapPath, outputDir, repakExe;

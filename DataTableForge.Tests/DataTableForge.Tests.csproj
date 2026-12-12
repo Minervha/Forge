@@ -33,6 +33,7 @@
     <Compile Include="..\SafeLoad.cs" Link="src\SafeLoad.cs" />
     <Compile Include="..\OutfitRows.cs" Link="src\OutfitRows.cs" />
     <Compile Include="..\CharacterInjector.cs" Link="src\CharacterInjector.cs" />
+    <Compile Include="..\ReferenceChecker.cs" Link="src\ReferenceChecker.cs" />
   </ItemGroup>
 
   <ItemGroup>
