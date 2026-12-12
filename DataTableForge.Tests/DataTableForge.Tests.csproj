@@ -34,6 +34,7 @@
     <Compile Include="..\OutfitRows.cs" Link="src\OutfitRows.cs" />
     <Compile Include="..\CharacterInjector.cs" Link="src\CharacterInjector.cs" />
     <Compile Include="..\ModAssetCopier.cs" Link="src\ModAssetCopier.cs" />
+    <Compile Include="..\ReferenceChecker.cs" Link="src\ReferenceChecker.cs" />
   </ItemGroup>
 
   <ItemGroup>
