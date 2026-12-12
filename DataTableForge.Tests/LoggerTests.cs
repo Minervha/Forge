@@ -2,6 +2,8 @@ using System.IO;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
+// Shares the process-wide Console.Out and Logger counters: must not run in parallel with the other class.
+[Collection("ConsoleAndLoggerState")]
 public class LoggerTests {
     // Capture Console.Out for the duration of one test, restoring after.
     static string Capture(System.Action action) {

@@ -77,4 +77,17 @@ public class ReferenceCheckerTests : IDisposable
         Assert.StartsWith("WildLifeC/Content/Meshes/Broken.uasset", result.Unreadable[0]);
         Assert.Empty(result.Missing);
     }
+
+    [Fact]
+    public void Rules_in_the_AutoMod_folder_are_checked_like_the_forge_reads_them()
+    {
+        Directory.CreateDirectory(Path.Combine(root, "AutoMod"));
+        File.WriteAllText(Path.Combine(root, "AutoMod", "Maya_Wlmm.txt"), "[HEAD_ICON_PATH]: /Game/Textures/UI/T_FromWlmm\n");
+
+        var result = ReferenceChecker.Check(root, null, Set());
+
+        var missing = Assert.Single(result.Missing);
+        Assert.Equal("/Game/Textures/UI/T_FromWlmm", missing.Package);
+        Assert.Equal("Maya_Wlmm.txt", missing.From);
+    }
 }

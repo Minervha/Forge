@@ -7,6 +7,8 @@ using UAssetAPI.PropertyTypes.Structs;
 using UAssetAPI.Unversioned;
 using Xunit;
 
+// Shares the process-wide Console.Out and Logger counters: must not run in parallel with the other class.
+[Collection("ConsoleAndLoggerState")]
 public class CharacterModTests
 {
     // Row names of the 2026.09.25 DT_GameCharacterOutfits that have been tricky so far.

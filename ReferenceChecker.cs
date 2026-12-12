@@ -70,7 +70,9 @@ public static class ReferenceChecker
                 foreach (var import in asset.Imports)
                 {
                     if (import.ClassName?.Value?.Value != "Package") continue;
-                    var name = import.ObjectName?.Value?.Value;
+                    // ToString() puts back the instance number UE splits off a trailing "_N"
+                    // ("/Game/M/MI_Skin_2" is stored as "/Game/M/MI_Skin" + 3); .Value alone drops it.
+                    var name = import.ObjectName?.ToString();
                     if (name != null && name.StartsWith("/Game/", StringComparison.Ordinal)) refs.TryAdd(name, rel);
                 }
             }
@@ -80,9 +82,19 @@ public static class ReferenceChecker
             }
         }
 
-        foreach (var txt in Directory.EnumerateFiles(modDir, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
-            foreach (var package in PackagesInRules(File.ReadAllText(txt)))
+        // Same rule files as the forge (ModDirResolver): every root .txt, then AutoMod/*.txt (.wlmm layout).
+        var ruleFiles = Directory.EnumerateFiles(modDir, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+        var autoMod = Path.Combine(modDir, "AutoMod");
+        if (Directory.Exists(autoMod))
+            ruleFiles.AddRange(Directory.EnumerateFiles(autoMod, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
+        foreach (var txt in ruleFiles)
+        {
+            string text;
+            try { text = File.ReadAllText(txt); }
+            catch (Exception ex) { unreadable.Add($"{Path.GetFileName(txt)}: {ex.GetType().Name}"); continue; }
+            foreach (var package in PackagesInRules(text))
                 refs.TryAdd(package, Path.GetFileName(txt));
+        }
 
         var missing = refs
             .Where(r => !Exists(r.Key, modFiles, gameFiles))
