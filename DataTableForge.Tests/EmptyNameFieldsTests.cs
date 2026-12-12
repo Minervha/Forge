@@ -25,12 +25,20 @@ public class EmptyNameFieldsTests
     }
 
     [Fact]
-    public void Null_names_are_flagged_zero_like_the_game_stores_them()
+    public void Null_names_in_structs_are_flagged_zero_like_the_game_stores_them()
     {
-        var (asset, nullName, _, _, inArray) = Build();
-        Assert.Equal(2, EmptyNameFields.MarkZero(asset));
+        var (asset, nullName, _, _, _) = Build();
+        Assert.Equal(1, EmptyNameFields.MarkZero(asset));
         Assert.True(nullName.IsZero);
-        Assert.True(inArray.IsZero);
+    }
+
+    [Fact]
+    public void Names_directly_in_an_array_are_left_alone()
+    {
+        // Array elements are written without the zero mask: IsZero would not change the output.
+        var (asset, _, _, _, inArray) = Build();
+        EmptyNameFields.MarkZero(asset);
+        Assert.False(inArray.IsZero);
     }
 
     [Fact]

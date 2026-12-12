@@ -18,21 +18,25 @@ public static class EmptyNameFields
         var fixedCount = 0;
         foreach (var export in asset.Exports.OfType<DataTableExport>())
             foreach (var row in export.Table.Data)
-                fixedCount += Visit(row);
+                fixedCount += Visit(row, structMember: false);
         return fixedCount;
     }
 
-    static int Visit(PropertyData property)
+    // Only struct members are flagged: that is where the game uses IsZero for an empty name. A name
+    // sitting directly in an array or set is written element by element, without the zero mask, so
+    // IsZero would change nothing there (none in the 56-mod measurement). Arrays are still walked
+    // for the structs they contain.
+    static int Visit(PropertyData property, bool structMember)
     {
         switch (property)
         {
-            case NamePropertyData name when name.Value == null && !name.IsZero:
+            case NamePropertyData name when structMember && name.Value == null && !name.IsZero:
                 name.IsZero = true;
                 return 1;
             case StructPropertyData structure when structure.Value != null:
-                return structure.Value.Sum(Visit);
+                return structure.Value.Sum(p => Visit(p, structMember: true));
             case ArrayPropertyData array when array.Value != null:
-                return array.Value.Sum(Visit);
+                return array.Value.Sum(p => Visit(p, structMember: false));
             default:
                 return 0;
         }
