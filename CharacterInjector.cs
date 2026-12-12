@@ -13,8 +13,8 @@ using UAssetAPI.Unversioned;
 /// </summary>
 public static class CharacterInjector
 {
-    const string StaticDt = "DT_NPCStaticData";
-    const string SandboxDt = "DT_NPCData_Sandbox";
+    public const string StaticDt = "DT_NPCStaticData";
+    public const string SandboxDt = "DT_NPCData_Sandbox";
     const string OutfitsDt = "DT_GameCharacterOutfits";
     const string CompositeDt = "CDT_NPCData";
 

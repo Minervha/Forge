@@ -257,6 +257,13 @@ exports. Their presence makes `generate` use the fast **v2** binary injector
 (`AssetInjector`, parallelised) instead of the **v1** JSON fallback — measured
 ~12.5s → ~2.8s per job on a single-mod build.
 
+> ⚠️ **Do not use for Minervha Studio (decision of 2026-12-12).** The v2 injector that `AutoMod_P/` turns on is out of
+> date: it silently drops skin, eye, makeup, tanline and body-hair mods (the game renamed those columns, e.g.
+> `SkinMaterials` → `SkinTextures`) and writes different `CensoringAreas` / `MorphTarget` / `ConstraintProfile` values
+> than v1 on 169 modded outfits. Measured gain on 56 mods: about 4 s out of 20 to 28 s. Do not ship `AutoMod_P/` in the
+> DataTables zips and do not run `prepare-build` for Studio until v2 is fixed and proven equivalent. Details and proofs:
+> Minervha Studio, `docs/plans/features/forge-perf-et-controles/`.
+
 Run it **once per build version** (the output is permanent — base DataTables
 never change for a given version). Produces the 4 injectable tables only
 (DT_ClothesOutfit, DT_GameCharacterOutfits, DT_GameCharacterCustomization,

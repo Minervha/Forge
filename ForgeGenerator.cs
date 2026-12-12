@@ -366,14 +366,22 @@ public static class ForgeGenerator
         EmitProgress(80, "Copying mod assets...");
         Console.WriteLine("[4/5] Copying mod assets...");
         var keptModIds = new HashSet<string>(mods.Select(m => m.ModId).Concat(assetOnlyModIds));
+        // Tables that received mod rows above carry every mod's rows: a mod's own copy must not replace them.
+        var protectedTables = ModAssetCopier.CollectProtected(stagingDir, ModAssetCopier.TablesWithModRows(mods));
         foreach (var modId in config.Mods)
         {
             if (!keptModIds.Contains(modId)) continue;  // dropped at validation, skip its assets too
             var wlcSrc = Path.Combine(ModDirResolver.Resolve(config, modId), "WildLifeC");
             if (Directory.Exists(wlcSrc))
             {
-                CopyDirRecursive(wlcSrc, Path.Combine(stagingDir, "WildLifeC"));
+                var skipped = ModAssetCopier.Copy(wlcSrc, stagingDir, protectedTables);
                 Console.WriteLine($"  {modId}/WildLifeC -> staging");
+                if (skipped.Count > 0)
+                {
+                    var tables = skipped.Select(Path.GetFileNameWithoutExtension).Distinct(StringComparer.OrdinalIgnoreCase);
+                    Logger.EmitModWarning(modId, mods.FirstOrDefault(m => m.ModId == modId),
+                        $"ships its own copy of {string.Join(", ", tables)}; that copy was left out so the other mods stay in the game (this mod's own outfits from its rules are still added)");
+                }
             }
         }
 
@@ -477,20 +485,6 @@ public static class ForgeGenerator
         return File.ReadAllLines(path)
             .Where(l => !string.IsNullOrWhiteSpace(l))
             .ToArray();
-    }
-
-    static void CopyDirRecursive(string src, string dest)
-    {
-        Directory.CreateDirectory(dest);
-        foreach (var file in Directory.GetFiles(src))
-        {
-            var destFile = Path.Combine(dest, Path.GetFileName(file));
-            File.Copy(file, destFile, true);
-        }
-        foreach (var dir in Directory.GetDirectories(src))
-        {
-            CopyDirRecursive(dir, Path.Combine(dest, Path.GetFileName(dir)));
-        }
     }
 
     // Wraps UAsset.DeserializeJson with post-mortem diagnostics for the
