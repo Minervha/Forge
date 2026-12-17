@@ -124,6 +124,49 @@ public class ModDirResolverTests
         finally { Directory.Delete(dir, true); }
     }
 
+    [Theory]
+    [InlineData("AutoMod", true)]
+    [InlineData("automod", true)]
+    [InlineData("AUTOMOD", true)]
+    [InlineData("AutoMods", false)]
+    [InlineData("WildLifeC", false)]
+    public void IsAutoModFolder_ignores_case(string name, bool expected)
+    {
+        Assert.Equal(expected, ModDirResolver.IsAutoModFolder(name));
+    }
+
+    [Theory]
+    [InlineData("rules.txt", true)]
+    [InlineData("RULES.TXT", true)]
+    [InlineData("rules.Txt", true)]
+    [InlineData("rules.txt.bak", false)]
+    [InlineData("rules.txtx", false)]
+    [InlineData("mod.dat", false)]
+    public void IsRuleFile_matches_the_txt_extension_whatever_its_case(string name, bool expected)
+    {
+        Assert.Equal(expected, ModDirResolver.IsRuleFile(name));
+    }
+
+    [Fact]
+    public void ListRuleFiles_ignores_txt_files_outside_the_root_and_AutoMod()
+    {
+        var dir = TempModDir();
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "mod.dat"), "x");
+            Directory.CreateDirectory(Path.Combine(dir, "AutoMod", "Old"));
+            File.WriteAllText(Path.Combine(dir, "AutoMod", "Old", "nested.txt"), "x");
+            Directory.CreateDirectory(Path.Combine(dir, "WildLifeC", "Content"));
+            File.WriteAllText(Path.Combine(dir, "WildLifeC", "Content", "readme.txt"), "x");
+            File.WriteAllText(Path.Combine(dir, "AutoMod", "rules.TXT"), "x");
+
+            var names = ModDirResolver.ListRuleFiles(dir).Select(Path.GetFileName);
+
+            Assert.Equal(new[] { "rules.TXT" }, names);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     [Fact]
     public void CountAssetFiles_counts_files_under_WildLifeC_and_is_zero_without_it()
     {

@@ -51,17 +51,22 @@ precedence over the file (e.g. `--pakName MyMods --mods modA,modB`).
 
 ### Mod folder structure
 
-Each mod folder (resolved via `modSources[modId]` or `modsDir/<modId>`) should contain:
+Each mod folder (resolved via `modSources[modId]` or `modsDir/<modId>`) is an extracted `.mod`, laid out as in
+[Wild Life Mod Format 1](https://github.com/Minervha/wild-life-mod-format/blob/main/spec/wild-life-mod-format-1.md):
 
 ```
 mod_folder/
-├── ModName.txt          # Mod definition (see format below)
-├── AutoMod/             # Optional: legacy wlmm-import layout — *.txt files
-│   └── *.txt            #   here are scanned alongside the root-level rules
+├── AutoMod/             # Rule files (see format below)
+│   └── *.txt
+├── ModName.txt          # Rule files of mods made before AutoMod/, still read
 ├── WildLifeC/           # UE5 assets (meshes, textures, materials)
 │   └── Content/
 │       └── ...
 ```
+
+Rule files are the `.txt` files directly in `AutoMod/` or at the root; the folder name and the extension are
+matched case-insensitively on every platform. A `.txt` anywhere else is not a rule file. Root files are read
+first, then `AutoMod/`, each sorted by name. The forge does not read `mod.dat`: the mod manager does.
 
 A folder with game files under `WildLifeC/` but no `.txt` is valid: it adds no table entry, so its files
 can only overwrite game assets found at the same paths. It goes into the pak and the forge emits an

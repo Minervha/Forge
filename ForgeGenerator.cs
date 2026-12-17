@@ -68,10 +68,6 @@ public static class ForgeGenerator
                 Logger.EmitModError(modId, null, $"mod dir not found: {modDir}");
                 continue;
             }
-            // Scan both the mod root and AutoMod/ — legacy wlmm imports keep
-            // their rule files under AutoMod/ instead of the mod root. Studio
-            // used to flatten them into a single dir during its staging copy;
-            // now that we read straight from ModCache, the scan has to do it.
             var ruleFiles = ModDirResolver.ListRuleFiles(modDir);
             if (ruleFiles.Count == 0)
             {

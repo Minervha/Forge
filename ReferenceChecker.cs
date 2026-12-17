@@ -82,12 +82,7 @@ public static class ReferenceChecker
             }
         }
 
-        // Same rule files as the forge (ModDirResolver): every root .txt, then AutoMod/*.txt (.wlmm layout).
-        var ruleFiles = Directory.EnumerateFiles(modDir, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
-        var autoMod = Path.Combine(modDir, "AutoMod");
-        if (Directory.Exists(autoMod))
-            ruleFiles.AddRange(Directory.EnumerateFiles(autoMod, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
-        foreach (var txt in ruleFiles)
+        foreach (var txt in ModDirResolver.ListRuleFiles(modDir))
         {
             string text;
             try { text = File.ReadAllText(txt); }
